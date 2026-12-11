@@ -1,0 +1,38 @@
+print("Harshit Shukla_1BF24CS117")
+import random
+random.seed(42)
+# Synthetic candidate ID, technical, problem solving, salary
+candidates = [('C1',85,80,95000), ('C2',92,90,120000),
+              ('C3',78,88,85000), ('C4',95,94,150000),
+              ('C5',90,85,100000), ('C6',88,92,105000)]
+budget = 400000
+ 
+def fitness(chrom):
+    chosen = [c for c,b in zip(candidates,chrom) if b]
+    salary = sum(c[3] for c in chosen)
+    if not chosen or salary > budget or len(chosen) != 3:
+        return -1
+    return sum(0.6*c[1]+0.4*c[2] for c in chosen)
+ 
+population = [[random.randint(0,1) for c in candidates]
+              for _ in range(50)]
+for _ in range(100):
+    population.sort(key=fitness, reverse=True)
+    new = [population[0][:]]
+    while len(new) < 50:
+        a = max(random.sample(population,3),key=fitness)
+        b = max(random.sample(population,3),key=fitness)
+        k = random.randrange(1,len(candidates))
+        child = a[:k]+b[k:] if random.random()<0.8 else a[:]
+        for j in range(len(child)):
+            if random.random()<0.1:
+                child[j] ^= 1
+        new.append(child)
+    population = new
+best = max(population,key=fitness)
+chosen = [c for c,b in zip(candidates,best) if b]
+print('GA Result: Shortlisted candidate cohort')
+print('Selected candidate IDs:', [c[0] for c in chosen])
+print('Total expected salary: $',sum(c[3] for c in chosen))
+print('Budget: $',budget)
+print('Cohort fitness score:',round(fitness(best),2))
