@@ -1,0 +1,64 @@
+print("Harshit Shukla_1BF24CS117")
+
+from concurrent.futures import ThreadPoolExecutor
+
+# Genes represent attendance, study and assignment habits.
+
+# 1 = active habit, 0 = inactive habit.
+
+G = [1,0,1]
+
+W = [[0,1,1],[1,0,1],[1,1,0]]
+
+levels = [75.0,5.0,90.0]
+
+limits = [100,10,100]
+
+ 
+
+def activate(i):
+
+    signal = sum(W[i][j]*G[j] for j in range(3))
+
+    if signal > 0:
+
+        return 1
+
+    if signal < 0:
+
+        return 0
+
+    return G[i]
+
+ 
+
+def fitness():
+
+    a,h,s = levels
+
+    return 0.3*a+5*h+0.2*s
+
+ 
+
+with ThreadPoolExecutor() as pool:
+
+    for gen in range(1,11):
+
+        G = list(pool.map(activate,range(3)))
+
+        for i in range(3):
+
+            if G[i]:
+
+                levels[i] = min(limits[i],levels[i]+(limits[i]-levels[i])*0.3)
+
+        print(f'Gen {gen}: {fitness():.1f}')
+
+print('Best academic performance:')
+
+print(f'Attendance: {levels[0]:.1f}%')
+
+print(f'Study hours: {levels[1]:.1f}')
+
+print(f'Assignment completion: {levels[2]:.1f}%')
+
