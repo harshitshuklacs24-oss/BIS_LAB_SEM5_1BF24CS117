@@ -1,0 +1,60 @@
+print("Harshit Shukla_1BF24CS117")
+
+import random
+
+from concurrent.futures import ThreadPoolExecutor
+
+random.seed(42)
+
+N = 10
+
+grid = [0]*100
+
+for i in random.sample(range(100),9):
+
+    grid[i] = 1
+
+ 
+
+def update(i, chance):
+
+    r,c = divmod(i,N)
+
+    state = grid[i]
+
+    if state == 2:
+
+        return 2
+
+    if state == 1:
+
+        return 2 if chance < 0.25 else 1
+
+    sick = 0
+
+    for dr in (-1,0,1):
+
+        for dc in (-1,0,1):
+
+            nr,nc = r+dr,c+dc
+
+            if (dr or dc) and 0<=nr<N and 0<=nc<N:
+
+                sick += grid[nr*N+nc]==1
+
+    return 1 if chance < 1-(1-0.45)**sick else 0
+
+ 
+
+with ThreadPoolExecutor() as pool:
+
+    for gen in range(1,11):
+
+        print(f'Gen {gen}: Healthy: {grid.count(0)}, '
+
+              f'Infected: {grid.count(1)}, Recovered: {grid.count(2)}')
+
+        chances = [random.random() for _ in grid]
+
+        grid = list(pool.map(update,range(100),chances))
+
